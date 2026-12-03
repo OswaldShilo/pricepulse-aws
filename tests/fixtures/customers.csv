@@ -1,0 +1,7 @@
+customer_id,customer_segment,city,country,signup_date,loyalty_tier,email,is_active
+CUS0000001,LOYALTY,Hyderabad,IN,2025-06-09,PLATINUM,customer1@example.test,true
+CUS0000002,RETAIL,Mumbai,IN,2023-07-14,GOLD,,true
+CUS0000003,WHOLESALE,Dubai,AE,2024-01-02,NONE,customer3@example.test,false
+CUS0000004,EMPLOYEE,Chennai,IN,2022-02-28,SILVER,customer4@example.test,true
+,RETAIL,Pune,IN,2024-05-05,BRONZE,nokey@example.test,true
+CUS0000005,RETAIL

@@ -1,0 +1,8 @@
+product_id,sku,product_name,category,brand,supplier_id,unit_cost,list_price,currency,tax_rate,unit,is_active,created_at
+PRD000001,SKU-000001,Sourdough Bread #1,Bakery,Brand-056,SUP00001,30.00,50.00,INR,0.05,each,true,2023-06-21T03:56:09.424336+00:00
+PRD000002,SKU-000002,Arabica Coffee #2,Beverages,Brand-053,SUP00002,60.00,105.00,INR,0.18,pack,true,2023-05-24T03:56:09.424336+00:00
+PRD000003,SKU-000003,Whole Milk #3,Dairy,Brand-001,SUP00003,6.00,10.00,INR,0,litre,true,2024-01-01T00:00:00Z
+PRD000004,SKU-000004,Olive Oil #4,Pantry,Brand-002,SUP00004,70.00,100.00,INR,0.12,each,false,2024-02-02T10:00:00+05:30
+PRD000005,SKU-000005,Granola #5,Snacks,Brand-003,SUP00005,5.50,10.00,INR,0.05,pack,true,2024-03-03T00:00:00+00:00
+PRD000006,SKU-000006,Dish Soap #6,Household,Brand-004,SUP00001,N/A,20.00,INR,0.18,each,true,2024-03-03T00:00:00+00:00
+PRD000007,SKU-000007,Shampoo #7,Personal Care,Brand-005,SUP00002,8.00,15.00,INR,0.18,each,true,2024-01-01 10:00

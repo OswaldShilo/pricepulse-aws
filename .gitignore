@@ -1,0 +1,36 @@
+# Python
+.venv/
+.venv-win/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local Spark leftovers
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Local data lake: data stays out of git, folders stay in
+datas/bronze/*
+!datas/bronze/.gitkeep
+datas/silver/*
+!datas/silver/.gitkeep
+datas/gold/*
+!datas/gold/.gitkeep
+datas/_reports/*
+!datas/_reports/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

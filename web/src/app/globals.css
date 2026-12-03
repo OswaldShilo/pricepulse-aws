@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/* PricePulse palette — light mode only.
+   Ground #E8EDDF · accent #F5CB5C · charcoal #242423. Green/red only for up/down and stock status. */
+@theme {
+  --color-ground: #e8eddf;
+  --color-panel: #fbfcf8;
+  --color-sub: color-mix(in srgb, #f5cb5c 14%, #fffdf6);
+  --color-ink: #242423;
+  --color-mute: #5e6258;
+  --color-line: #d6dccb;
+  --color-tag: #f5cb5c;
+  --color-mark: #d29b14;
+  --color-side: #242423;
+  --color-side-ink: #c9ccc2;
+  --color-side-mute: #a9ada1;
+  --color-red: #b8382c;
+  --color-redbg: #f8e3df;
+  --color-amber: #8a5a00;
+  --color-amberbg: color-mix(in srgb, #f5cb5c 35%, #fff);
+  --color-ok: #3b7a3c;
+  --color-okbg: #e3eedb;
+  --color-receipt: #fffef8;
+
+  --font-sans: var(--font-manrope), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1180px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    min-width: 0;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font: 15px/1.5 var(--font-sans);
+    overflow-x: clip;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-mark);
+    outline-offset: 2px;
+  }
+  h1 {
+    font-size: clamp(26px, 2.6vw, 34px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  svg text {
+    font: 12px var(--font-sans);
+    fill: var(--color-mute);
+  }
+  svg text.lbl {
+    paint-order: stroke;
+    stroke: var(--color-panel);
+    stroke-width: 4px;
+    font-weight: 700;
+    fill: var(--color-ink);
+    font-size: 13px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[14px] border border-line bg-panel p-[18px];
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-line bg-panel px-4 py-2.5 font-bold hover:bg-sub disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-pri {
+    @apply border-ink bg-ink text-tag hover:bg-ink hover:brightness-110;
+  }
+  .btn-sm {
+    @apply min-h-[34px] px-3 py-1 text-[13px];
+  }
+  .field {
+    @apply min-h-11 rounded-[10px] border border-line bg-panel px-3 py-2.5 text-base;
+  }
+  .tag {
+    @apply inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-bold;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Data tables: rows become label/value cards on phones (<600px). */
+  .tbl {
+    @apply w-full border-collapse text-sm;
+  }
+  .tbl th {
+    @apply whitespace-nowrap border-b border-line bg-sub px-2.5 py-2.5 text-left text-xs font-bold text-mute;
+  }
+  .tbl td {
+    @apply border-b border-line px-2.5 py-[11px] align-middle;
+  }
+  .tbl tr:last-child td {
+    @apply border-b-0;
+  }
+  .tbl .n {
+    @apply whitespace-nowrap text-right;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 599px) {
+    .tbl {
+      font-size: 13px;
+    }
+    .tbl thead {
+      display: none;
+    }
+    .tbl tr {
+      display: grid;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .tbl td {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border: 0;
+      padding: 3px 0;
+      text-align: right;
+    }
+    .tbl td::before {
+      content: attr(data-l);
+      color: var(--color-mute);
+      font-weight: 600;
+      text-align: left;
+    }
+    .tbl td[data-l=""]::before {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: pop 0.18s ease-out;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

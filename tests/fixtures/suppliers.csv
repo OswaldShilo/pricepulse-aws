@@ -1,0 +1,8 @@
+supplier_id,supplier_name,country,lead_time_days,payment_terms,active
+SUP00001,Supplier 001,IN,10,NET30,true
+SUP00002,Supplier 002,AE,5,NET15,true
+SUP00003,Supplier 003,SG,30,NET60,false
+SUP00004,Supplier 004,US,12,NET45,true
+  SUP00005  ,  Supplier 005  ,IN,7,NET30,FALSE
+SUPX,Bad Key Supplier,IN,9,NET30,true
+SUP00006,Supplier 006,IN,ten,NET30,true

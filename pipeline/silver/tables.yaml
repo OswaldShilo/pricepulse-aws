@@ -1,0 +1,208 @@
+# Silver layer config. transform.py is generic; everything table-specific lives here.
+#
+# Per table:
+#   bronze_rows     expected Bronze row count (a WARN check if it drifts; the HARD check is silver + rejects = bronze)
+#   primary_key     column; rows with a NULL or malformed key are rejected
+#   pk_pattern      regex the key must match
+#   dedupe_by       newest-wins column for duplicate keys (descending); omitted = identical rows, keep one
+#   columns         in Bronze order. name: Silver name, source: Bronze header if it differs, type: see below
+#   event_dates     {timestamp column: date column} adds the business-date (BUSINESS_TZ, Asia/Kolkata) of an event
+#   foreign_keys    checked as HARD after load; nullable: true lets NULL through (guest customer, no promotion)
+#
+# Types: string | int | money (DECIMAL(12,2)) | rate (DECIMAL(5,4)) | date (yyyy-MM-dd)
+#        | timestamp (ISO-8601 with offset -> UTC) | boolean ("true"/"false")
+# Every non-empty value must parse as its type, or the row goes to silver/_rejects/<table>/ with a reason.
+#
+# Load order matters only for the checks (parents first); each table's transform is independent.
+
+tables:
+  suppliers:
+    bronze_rows: 300
+    primary_key: supplier_id
+    pk_pattern: '^SUP\d{5}$'
+    columns:
+      - {name: supplier_id, type: string}
+      - {name: supplier_name, type: string}
+      - {name: country, type: string}
+      - {name: lead_time_days, type: int}
+      - {name: payment_terms, type: string}
+      - {name: is_active, source: active, type: boolean}
+
+  stores:
+    bronze_rows: 25
+    primary_key: store_id
+    pk_pattern: '^ST\d{4}$'
+    columns:
+      - {name: store_id, type: string}
+      - {name: store_name, type: string}
+      - {name: city, type: string}
+      - {name: country, type: string}
+      - {name: store_type, type: string}
+      - {name: opened_date, type: date}
+      - {name: timezone, type: string}
+      - {name: is_active, type: boolean}
+
+  customers:
+    bronze_rows: 25000
+    primary_key: customer_id
+    pk_pattern: '^CUS\d{7}$'
+    columns:
+      - {name: customer_id, type: string}
+      - {name: customer_segment, type: string}
+      - {name: city, type: string}
+      - {name: country, type: string}
+      - {name: signup_date, type: date}
+      - {name: loyalty_tier, type: string}
+      - {name: email, type: string}
+      - {name: is_active, type: boolean}
+
+  products:
+    bronze_rows: 2000
+    primary_key: product_id
+    pk_pattern: '^PRD\d{6}$'
+    columns:
+      - {name: product_id, type: string}
+      - {name: sku, type: string}
+      - {name: product_name, type: string}
+      - {name: category, type: string}
+      - {name: brand, type: string}
+      - {name: supplier_id, type: string}
+      - {name: unit_cost, type: money}
+      - {name: list_price, type: money}
+      - {name: currency, type: string}
+      - {name: tax_rate, type: rate}
+      - {name: unit, type: string}
+      - {name: is_active, type: boolean}
+      - {name: created_at, type: timestamp}
+    foreign_keys:
+      - {column: supplier_id, references: suppliers.supplier_id}
+
+  promotions:
+    bronze_rows: 250
+    primary_key: promotion_id
+    pk_pattern: '^PROMO\d{5}$'
+    columns:
+      - {name: promotion_id, type: string}
+      - {name: promotion_name, type: string}
+      - {name: promotion_type, type: string}
+      - {name: discount_value, type: int}
+      - {name: start_date, type: date}
+      - {name: end_date, type: date}
+      - {name: channel, type: string}
+      - {name: status, type: string}
+
+  orders:
+    bronze_rows: 100000
+    primary_key: order_id
+    pk_pattern: '^ORD\d{9}$'
+    dedupe_by: updated_at
+    columns:
+      - {name: order_id, type: string}
+      - {name: customer_id, type: string}
+      - {name: store_id, type: string}
+      - {name: order_timestamp, type: timestamp}
+      - {name: order_status, type: string}
+      - {name: channel, type: string}
+      - {name: currency, type: string}
+      - {name: subtotal, type: money}
+      - {name: tax_amount, type: money}
+      - {name: shipping_amount, type: money}
+      - {name: total_amount, type: money}
+      - {name: promotion_id, type: string}
+      - {name: source_system, type: string}
+      - {name: updated_at, type: timestamp}
+    event_dates: {order_timestamp: order_date_ist}
+    foreign_keys:
+      - {column: store_id, references: stores.store_id}
+      - {column: customer_id, references: customers.customer_id, nullable: true}
+      - {column: promotion_id, references: promotions.promotion_id, nullable: true}
+
+  order_lines:
+    bronze_rows: 299921
+    primary_key: order_line_id
+    pk_pattern: '^ORD\d{9}-L\d{2}$'
+    dedupe_by: source_updated_at
+    columns:
+      - {name: order_line_id, type: string}
+      - {name: order_id, type: string}
+      - {name: product_id, type: string}
+      - {name: line_number, type: int}
+      - {name: quantity, type: int}
+      - {name: unit_price, type: money}
+      - {name: discount_amount, type: money}
+      - {name: line_amount, type: money}
+      - {name: currency, type: string}
+      - {name: promotion_id, type: string}
+      - {name: source_updated_at, type: timestamp}
+    foreign_keys:
+      - {column: order_id, references: orders.order_id}
+      - {column: product_id, references: products.product_id}
+
+  payments:
+    bronze_rows: 100000
+    primary_key: payment_id
+    pk_pattern: '^PAY\d{9}$'
+    columns:
+      - {name: payment_id, type: string}
+      - {name: order_id, type: string}
+      - {name: payment_method, type: string}
+      - {name: payment_status, type: string}
+      - {name: amount, type: money}
+      - {name: currency, type: string}
+      - {name: provider, type: string}
+      - {name: payment_timestamp, type: timestamp}
+      - {name: provider_reference, type: string}
+    event_dates: {payment_timestamp: payment_date_ist}
+    foreign_keys:
+      - {column: order_id, references: orders.order_id}
+
+  returns:
+    bronze_rows: 21028
+    primary_key: return_id
+    pk_pattern: '^RET\d{9}$'
+    columns:
+      - {name: return_id, type: string}
+      - {name: order_id, type: string}
+      - {name: customer_id, type: string}
+      - {name: return_timestamp, type: timestamp}
+      - {name: reason, type: string}
+      - {name: refund_amount, type: money}
+      - {name: return_status, type: string}
+    event_dates: {return_timestamp: return_date_ist}
+    foreign_keys:
+      - {column: order_id, references: orders.order_id}
+
+  inventory_snapshots:
+    bronze_rows: 50000
+    primary_key: snapshot_id
+    pk_pattern: '^INV_[0-9A-F]{12}$'
+    columns:
+      - {name: snapshot_id, type: string}
+      - {name: snapshot_timestamp, type: timestamp}
+      - {name: store_id, type: string}
+      - {name: product_id, type: string}
+      - {name: on_hand_qty, type: int}
+      - {name: reserved_qty, type: int}
+      - {name: reorder_point, type: int}
+      - {name: source_system, type: string}
+    event_dates: {snapshot_timestamp: snapshot_date_ist}
+    foreign_keys:
+      - {column: store_id, references: stores.store_id}
+      - {column: product_id, references: products.product_id}
+
+  price_changes:
+    bronze_rows: 195
+    primary_key: price_change_id
+    pk_pattern: '^PC_[0-9A-F]{12}$'
+    columns:
+      - {name: price_change_id, type: string}
+      - {name: product_id, type: string}
+      - {name: store_id, type: string}
+      - {name: old_price, type: money}
+      - {name: new_price, type: money}
+      - {name: effective_timestamp, type: timestamp}
+      - {name: reason, type: string}
+    event_dates: {effective_timestamp: effective_date_ist}
+    foreign_keys:
+      - {column: product_id, references: products.product_id}
+      - {column: store_id, references: stores.store_id}

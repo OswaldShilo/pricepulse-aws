@@ -1,0 +1,134 @@
+[
+  {
+    "id": "p1",
+    "name": "Organic Bananas",
+    "sku": "GRC-001",
+    "category": "Grocery",
+    "price": 2.49,
+    "cost": 1.15,
+    "stock": 124,
+    "reorder": 30,
+    "competitor": 2.59
+  },
+  {
+    "id": "p2",
+    "name": "Whole Milk 1L",
+    "sku": "GRC-002",
+    "category": "Grocery",
+    "price": 3.29,
+    "cost": 1.8,
+    "stock": 48,
+    "reorder": 20,
+    "competitor": 3.19
+  },
+  {
+    "id": "p3",
+    "name": "Sourdough Bread",
+    "sku": "BAK-014",
+    "category": "Bakery",
+    "price": 4.99,
+    "cost": 2.2,
+    "stock": 16,
+    "reorder": 18,
+    "competitor": 5.49
+  },
+  {
+    "id": "p4",
+    "name": "Arabica Coffee 250g",
+    "sku": "BEV-032",
+    "category": "Beverages",
+    "price": 8.99,
+    "cost": 4.1,
+    "stock": 35,
+    "reorder": 12,
+    "competitor": 9.49
+  },
+  {
+    "id": "p5",
+    "name": "Olive Oil 500ml",
+    "sku": "PAN-008",
+    "category": "Pantry",
+    "price": 12.49,
+    "cost": 7.25,
+    "stock": 22,
+    "reorder": 10,
+    "competitor": 11.99
+  },
+  {
+    "id": "p6",
+    "name": "Dark Chocolate 70%",
+    "sku": "SNK-021",
+    "category": "Snacks",
+    "price": 3.79,
+    "cost": 1.4,
+    "stock": 89,
+    "reorder": 25,
+    "competitor": 3.99
+  },
+  {
+    "id": "p7",
+    "name": "Greek Yogurt 400g",
+    "sku": "DAI-011",
+    "category": "Dairy",
+    "price": 5.49,
+    "cost": 2.7,
+    "stock": 9,
+    "reorder": 15,
+    "competitor": 5.29
+  },
+  {
+    "id": "p8",
+    "name": "Free-range Eggs (12)",
+    "sku": "DAI-015",
+    "category": "Dairy",
+    "price": 6.99,
+    "cost": 3.4,
+    "stock": 41,
+    "reorder": 15,
+    "competitor": 7.19
+  },
+  {
+    "id": "p9",
+    "name": "Sparkling Water 6-pack",
+    "sku": "BEV-044",
+    "category": "Beverages",
+    "price": 4.49,
+    "cost": 2.0,
+    "stock": 60,
+    "reorder": 18,
+    "competitor": 4.29
+  },
+  {
+    "id": "p10",
+    "name": "Granola 500g",
+    "sku": "BRK-007",
+    "category": "Grocery",
+    "price": 7.99,
+    "cost": 3.6,
+    "stock": 27,
+    "reorder": 10,
+    "competitor": 8.49
+  },
+  {
+    "id": "p11",
+    "name": "Dish Soap 750ml",
+    "sku": "HOM-031",
+    "category": "Household",
+    "price": 4.25,
+    "cost": 1.9,
+    "stock": 13,
+    "reorder": 12,
+    "competitor": 4.39
+  },
+  {
+    "id": "p12",
+    "name": "Paper Towels 6-roll",
+    "sku": "HOM-037",
+    "category": "Household",
+    "price": 9.99,
+    "cost": 5.1,
+    "stock": 7,
+    "reorder": 10,
+    "competitor": 10.49
+  }
+]

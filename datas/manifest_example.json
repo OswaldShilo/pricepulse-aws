@@ -1,0 +1,15 @@
+{
+  "project": "PricePulse",
+  "schema_version": "1.0",
+  "run_id": "example",
+  "ingestion_timestamp_utc": "ISO-8601 UTC",
+  "objects": [
+    {
+      "source": "synthetic",
+      "dataset": "orders",
+      "input_path": "synthetic/orders.csv",
+      "s3_key": "...",
+      "sha256": "computed"
+    }
+  ]
+}

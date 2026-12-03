@@ -1,0 +1,6 @@
+store_id,store_name,city,country,store_type,opened_date,timezone,is_active
+ST0001,PricePulse Chennai 01,Chennai,IN,SUPERMARKET,2022-12-08,Asia/Kolkata,true
+ST0002,PricePulse Mumbai 02,,IN,EXPRESS,2024-11-14,Asia/Kolkata,true
+ST0003,PricePulse Pune 03,Pune,IN,SUPERMARKET,2021-03-01,Asia/Kolkata,false
+ST0004,PricePulse Dubai 04,Dubai,AE,SUPERMARKET,2023-06-30,Asia/Dubai,true
+ST0005,PricePulse Kochi 05,Kochi,IN,EXPRESS,2024-13-45,Asia/Kolkata,true

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "TX-1048",
+    "date": "2026-11-03T03:23:35.088369+00:00",
+    "items": [
+      {
+        "productId": "p1",
+        "name": "Organic Bananas",
+        "qty": 2,
+        "price": 2.49
+      },
+      {
+        "productId": "p4",
+        "name": "Arabica Coffee 250g",
+        "qty": 1,
+        "price": 8.99
+      }
+    ],
+    "subtotal": 13.97,
+    "discount": 0,
+    "tax": 1.12,
+    "total": 15.09,
+    "payment": "Card"
+  },
+  {
+    "id": "TX-1047",
+    "date": "2026-11-03T02:57:35.088369+00:00",
+    "items": [
+      {
+        "productId": "p6",
+        "name": "Dark Chocolate 70%",
+        "qty": 3,
+        "price": 3.79
+      }
+    ],
+    "subtotal": 11.37,
+    "discount": 1,
+    "tax": 0.83,
+    "total": 11.2,
+    "payment": "Cash"
+  },
+  {
+    "id": "TX-1046",
+    "date": "2026-11-03T02:10:35.088369+00:00",
+    "items": [
+      {
+        "productId": "p2",
+        "name": "Whole Milk 1L",
+        "qty": 2,
+        "price": 3.29
+      },
+      {
+        "productId": "p8",
+        "name": "Free-range Eggs (12)",
+        "qty": 1,
+        "price": 6.99
+      }
+    ],
+    "subtotal": 13.57,
+    "discount": 0,
+    "tax": 1.09,
+    "total": 14.66,
+    "payment": "Card"
+  },
+  {
+    "id": "TX-1045",
+    "date": "2026-11-03T01:35:35.088369+00:00",
+    "items": [
+      {
+        "productId": "p5",
+        "name": "Olive Oil 500ml",
+        "qty": 1,
+        "price": 12.49
+      }
+    ],
+    "subtotal": 12.49,
+    "discount": 0,
+    "tax": 1,
+    "total": 13.49,
+    "payment": "Card"
+  }
+]
