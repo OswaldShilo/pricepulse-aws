@@ -1,10 +1,14 @@
 """
-Upload PricePulse source-aware datasets to S3 Bronze without modifying source records.
-Expected input:
-  input_dir/synthetic/*.csv
-  input_dir/external/simulated_competitor_feed/*.csv
-  input_dir/website_seed_products.json
-  input_dir/website_seed_transactions.json
+Upload source CSVs to the S3 Bronze layer without modifying them.
+
+One object per table, in the layout the pipeline reads (pipeline/common/paths.py):
+  s3://<bucket>/bronze/<table>/<table>.csv          table = the CSV file name without .csv
+
+--input can be the generator output (synthetic/*.csv, external/**/*.csv) or a local lake's bronze/ folder
+(<table>/<table>.csv); every *.csv below it is picked up. A run manifest (sizes, sha256) goes to
+bronze/_manifest/<run_id>.json, outside every table folder, so Spark never reads it as data.
+
+  python scripts/upload_bronze.py --input datas/bronze --bucket <bucket> --dry-run
 """
 
 import argparse
@@ -26,94 +30,66 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def known_tables():
+    """Table names from pipeline/silver/tables.yaml, or None if the pipeline package isn't importable."""
+    try:
+        from pipeline.silver.config import load_config
+    except ImportError:
+        return None
+    return set(load_config())
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--input", required=True)
+    p.add_argument("--input", required=True, help="folder containing the CSVs (searched recursively)")
     p.add_argument("--bucket", required=True)
     p.add_argument("--region", default=os.getenv("AWS_REGION", "ap-south-1"))
-    p.add_argument("--prefix", default="pricepulse/bronze")
+    p.add_argument("--prefix", default="bronze")
     p.add_argument("--run-id", default=None)
-    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="print the plan; upload nothing")
     args = p.parse_args()
+
     input_dir = Path(args.input)
-    run_id = args.run_id or f"ingest-{uuid.uuid4().hex[:10]}"
-    now = datetime.now(UTC)
-    datepart = now.strftime("%Y-%m-%d")
-    s3 = boto3.client("s3", region_name=args.region)
-    manifest = {
-        "project": "PricePulse",
-        "run_id": run_id,
-        "schema_version": "1.0",
-        "ingestion_timestamp_utc": now.isoformat(),
-        "objects": [],
-    }
-    candidates = []
-    synth = input_dir / "synthetic"
-    if synth.exists():
-        candidates += [(f"synthetic/{f.name}", f, "synthetic") for f in sorted(synth.glob("*.csv"))]
-    ext = input_dir / "external" / "simulated_competitor_feed"
-    if ext.exists():
-        candidates += [
-            (f"external/simulated_competitor_feed/{f.name}", f, "simulated_competitor_feed")
-            for f in sorted(ext.glob("*.csv"))
-        ]
-    for fname, subpath in [
-        ("website_seed_products.json", "website/products"),
-        ("website_seed_transactions.json", "website/orders"),
-    ]:
-        f = input_dir / fname
-        if f.exists():
-            candidates.append((f"{subpath}/{fname}", f, "website_seed"))
-    if not candidates:
-        raise SystemExit("No data found. Generate synthetic datasets and copy website seed JSONs into --input.")
-    for relative, f, source in candidates:
-        digest = sha256_file(f)
-        dataset = f.stem
-        size = f.stat().st_size
-        key = (
-            f"{args.prefix.rstrip('/')}/source={source}/dataset={dataset}"
-            f"/ingestion_date={datepart}/run_id={run_id}/{f.name}"
-        )
-        print(f"{source:25} {size:>10,} bytes -> s3://{args.bucket}/{key}")
-        if not args.dry_run:
+    prefix = args.prefix.strip("/")
+    run_id = args.run_id or f"ingest-{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
+
+    files = {}
+    for f in sorted(input_dir.rglob("*.csv")):
+        if f.stem in files:
+            raise SystemExit(f"Two CSVs for table {f.stem!r}: {files[f.stem]} and {f}")
+        files[f.stem] = f
+    if not files:
+        raise SystemExit(f"No CSV files under {input_dir}.")
+    tables = known_tables()
+    unknown = sorted(set(files) - tables) if tables else []
+    if unknown:
+        print(f"note: not in tables.yaml, Silver will ignore them: {', '.join(unknown)}")
+
+    s3 = None if args.dry_run else boto3.client("s3", region_name=args.region)
+    manifest = {"project": "PricePulse", "run_id": run_id, "uploaded_at": datetime.now(UTC).isoformat(), "objects": []}
+    for table, f in files.items():
+        key = f"{prefix}/{table}/{table}.csv"
+        size, digest = f.stat().st_size, sha256_file(f)
+        print(f"{table:22} {size:>12,} bytes -> s3://{args.bucket}/{key}")
+        if s3:
             s3.upload_file(
                 str(f),
                 args.bucket,
                 key,
-                ExtraArgs={
-                    "Metadata": {
-                        "source": source,
-                        "dataset": dataset,
-                        "run-id": run_id,
-                        "schema-version": "1.0",
-                        "sha256": digest,
-                    },
-                    "ContentType": "application/json" if f.suffix.lower() == ".json" else "text/csv",
-                },
+                ExtraArgs={"ContentType": "text/csv", "Metadata": {"run-id": run_id, "sha256": digest}},
             )
-        manifest["objects"].append(
-            {
-                "source": source,
-                "dataset": dataset,
-                "input_path": relative,
-                "s3_key": key,
-                "size_bytes": size,
-                "sha256": digest,
-            }
-        )
-    manifest_key = (
-        f"{args.prefix.rstrip('/')}/_metadata/manifests/ingestion_date={datepart}/run_id={run_id}/manifest.json"
-    )
+        manifest["objects"].append({"table": table, "s3_key": key, "size_bytes": size, "sha256": digest})
+
+    manifest_key = f"{prefix}/_manifest/{run_id}.json"
     print(f"manifest -> s3://{args.bucket}/{manifest_key}")
-    if not args.dry_run:
+    if s3:
         s3.put_object(
             Bucket=args.bucket,
             Key=manifest_key,
             Body=json.dumps(manifest, indent=2).encode(),
             ContentType="application/json",
-            Metadata={"run-id": run_id, "schema-version": "1.0"},
         )
-    print("Dry run complete." if args.dry_run else "Bronze upload complete.")
+    print("Dry run: nothing uploaded." if args.dry_run else "Bronze upload complete.")
 
 
 if __name__ == "__main__":

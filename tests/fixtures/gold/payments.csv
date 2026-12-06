@@ -1,0 +1,2 @@
+payment_id,order_id,payment_method,payment_status,amount,currency,provider,payment_timestamp,provider_reference
+PAY000000007,ORD000000007,UPI,CAPTURED,105.00,INR,UPI,2025-03-10T05:00:00+00:00,REF_000000000007

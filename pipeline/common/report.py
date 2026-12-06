@@ -26,13 +26,32 @@ class TableStats:
     rejects_output: str = ""
 
 
+@dataclass
+class GoldTableStats:
+    table: str
+    kind: str  # dim | fact | agg
+    rows: int = 0
+    seconds: float = 0.0
+    output: str = ""
+
+
+def _row_totals(tables: list[TableStats] | list[GoldTableStats]) -> dict[str, int]:
+    if all(isinstance(t, GoldTableStats) for t in tables) and tables:
+        return {"rows": sum(t.rows for t in tables)}
+    return {
+        "bronze_rows": sum(t.bronze_rows for t in tables),
+        "silver_rows": sum(t.silver_rows for t in tables),
+        "rejected_rows": sum(t.rejected_rows for t in tables),
+    }
+
+
 def build_report(
     layer: str,
     run_id: str,
     started_at: datetime,
     env: str,
     root: str,
-    tables: list[TableStats],
+    tables: list[TableStats] | list[GoldTableStats],
     checks: list[CheckResult],
 ) -> dict[str, Any]:
     hard = [c for c in checks if c.is_hard_failure]
@@ -46,9 +65,7 @@ def build_report(
         "finished_at": datetime.now(UTC).isoformat(),
         "status": "failed" if hard else "passed",
         "totals": {
-            "bronze_rows": sum(t.bronze_rows for t in tables),
-            "silver_rows": sum(t.silver_rows for t in tables),
-            "rejected_rows": sum(t.rejected_rows for t in tables),
+            **_row_totals(tables),
             "checks": len(checks),
             "hard_failures": len(hard),
             "warnings": len(warns),
@@ -68,7 +85,9 @@ def write_report(report: dict[str, Any], root: str | None = None) -> str:
         import boto3
 
         bucket, _, key = target.split("://", 1)[1].partition("/")
-        boto3.client("s3", region_name=os.environ.get("AWS_REGION")).put_object(
+        # Glue doesn't always set AWS_REGION; fall back so the client never fails to build.
+        region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "ap-south-1"
+        boto3.client("s3", region_name=region).put_object(
             Bucket=bucket, Key=key, Body=body.encode(), ContentType="application/json"
         )
     else:
@@ -98,6 +117,28 @@ def print_summary(report: dict[str, Any]) -> None:
         if c["status"] == "fail":
             t["hard" if c["severity"] == "HARD" else "warn"] += 1
 
+    tot = report["totals"]
+    print()
+    if "rows" in tot:  # gold
+        rows = [
+            [
+                t["table"],
+                t["kind"],
+                f"{t['rows']:,}",
+                by_table.get(t["table"], {}).get("hard", 0),
+                by_table.get(t["table"], {}).get("warn", 0),
+                f"{t['seconds']:.1f}",
+            ]
+            for t in report["tables"]
+        ]
+        rows.append(["TOTAL", "", f"{tot['rows']:,}", tot["hard_failures"], tot["warnings"], ""])
+        print(_table(["table", "kind", "rows", "hard fails", "warns", "seconds"], rows, {2, 3, 4, 5}))
+    else:
+        _print_silver_tables(report, by_table)
+    _print_checks(report)
+
+
+def _print_silver_tables(report: dict[str, Any], by_table: dict[str, dict[str, int]]) -> None:
     rows = [
         [
             t["table"],
@@ -122,9 +163,11 @@ def print_summary(report: dict[str, Any]) -> None:
             "",
         ]
     )
-    print()
     print(_table(["table", "bronze", "silver", "rejects", "hard fails", "warns", "seconds"], rows, {1, 2, 3, 4, 5, 6}))
 
+
+def _print_checks(report: dict[str, Any]) -> None:
+    checks, tot = report["checks"], report["totals"]
     flagged = [c for c in checks if c["status"] == "fail"]
     if flagged:
         print()

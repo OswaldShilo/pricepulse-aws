@@ -1,0 +1,2 @@
+order_id,customer_id,store_id,order_timestamp,order_status,channel,currency,subtotal,tax_amount,shipping_amount,total_amount,promotion_id,source_system,updated_at
+ORD000000007,,ST0002,2025-03-10T05:00:00+00:00,COMPLETED,POS,INR,100.00,5.00,0,105.00,,POS_V1,2025-03-10T05:00:00+00:00
