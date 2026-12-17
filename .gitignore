@@ -28,6 +28,7 @@ datas/gold/*
 !datas/gold/.gitkeep
 datas/_reports/*
 !datas/_reports/.gitkeep
+datas/serving/
 
 # Editors / OS
 .vscode/

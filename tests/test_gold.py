@@ -15,6 +15,8 @@ from pipeline.gold.run import run as run_gold
 from pipeline.silver.run import run as run_silver
 from tests.conftest import FIXTURES, make_lake
 
+pytestmark = pytest.mark.spark  # every test here starts Spark
+
 GOLD_EXTRA = FIXTURES / "gold"
 
 

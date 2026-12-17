@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "IdempotencyRecords",
+      "Effect": "Allow",
+      "Action": ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:UpdateItem"],
+      "Resource": "arn:aws:dynamodb:ap-south-1:065948378116:table/pricepulse-idempotency"
+    },
+    {
+      "Sid": "PublishBills",
+      "Effect": "Allow",
+      "Action": "kinesis:PutRecord",
+      "Resource": "arn:aws:kinesis:ap-south-1:065948378116:stream/pricepulse-bills"
+    },
+    {
+      "Sid": "ReadCatalogSnapshot",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::pricepulse-065948378116-ap-south-1-an/serving/catalog/*"
+    }
+  ]
+}

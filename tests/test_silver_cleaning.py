@@ -3,7 +3,11 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 
+import pytest
+
 from pipeline.silver.transform import DUPLICATE_REASON, MALFORMED_REASON
+
+pytestmark = pytest.mark.spark  # every test here starts Spark
 
 
 def by(rows: list[dict], key: str) -> dict:

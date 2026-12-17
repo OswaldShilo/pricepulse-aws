@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+import pytest
+
 from pipeline.silver.transform import DUPLICATE_REASON, run_table
 from tests.conftest import make_lake
+
+pytestmark = pytest.mark.spark  # every test here starts Spark
 
 # fixture rows per table: (bronze, silver, rejects)
 EXPECTED_COUNTS = {

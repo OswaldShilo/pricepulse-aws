@@ -6,7 +6,7 @@ import { int, money, money2 } from "@/lib/format";
 import { useInventory } from "@/lib/hooks";
 import type { StockItem } from "@/lib/api/types";
 import { useConsole } from "../providers";
-import { Empty, Kpi, Kpis, LoadError, PageHead, Seg, Skeleton, StatusTag, statusColor } from "../ui";
+import { Empty, Kpi, Kpis, LoadError, PageHead, Seg, Skeleton, Stale, StatusTag, statusColor } from "../ui";
 
 type StatusFilter = "all" | "low" | "out";
 type SortKey = "name" | "category" | "supplier" | "onHand" | "reorderPoint" | "cost" | "price" | "competitorPrice" | "margin" | "status";
@@ -96,7 +96,7 @@ export function InventoryView() {
   const toggle = (s: StatusFilter) => setStatus((cur) => (cur === s ? "all" : s));
 
   return (
-    <>
+    <Stale on={inv.storeId !== storeId}>
       <PageHead
         title={`${lows.length + outs.length} products need restocking`}
         sub={`${store ? `${store.name}, ${store.city}` : storeId} · ${int(items.length)} active SKUs from ${int(suppliers)} suppliers`}
@@ -183,6 +183,6 @@ export function InventoryView() {
           )}
         </div>
       </div>
-    </>
+    </Stale>
   );
 }

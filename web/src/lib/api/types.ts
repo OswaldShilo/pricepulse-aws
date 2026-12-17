@@ -131,6 +131,8 @@ export interface BillLineRequest {
 }
 
 export interface BillRequest {
+  /** One UUID per bill, made by the till and reused when the same bill is retried, so it is recorded once. */
+  eventId: string;
   lines: BillLineRequest[];
   discountPct: number;
   payment: PaymentMethod;
@@ -160,6 +162,8 @@ export interface Receipt {
   roundOff: number;
   total: number;
   payment: PaymentMethod;
+  /** True when this event id was already billed: the server returned the first bill's receipt. */
+  duplicate?: boolean;
 }
 
 export interface AssistantReply {

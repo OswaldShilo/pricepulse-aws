@@ -10,6 +10,8 @@ from pipeline.common.dq import Severity, Status
 from pipeline.common.report import TableStats
 from pipeline.silver.checks import run_checks, table_checks
 
+pytestmark = pytest.mark.spark  # every test here starts Spark
+
 # WARN checks that the fixtures trip on purpose, and by how many rows
 EXPECTED_WARNINGS = {
     ("orders", "store_active"): 1,  # ORD3 at inactive ST0003

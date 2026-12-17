@@ -1,5 +1,5 @@
 /**
- * The one data layer pages use. NEXT_PUBLIC_DATA_MODE picks the adapter; callers can't tell which.
+ * The one data layer pages use. NEXT_PUBLIC_USE_MOCKS picks the adapter (live API by default); callers can't tell which.
  */
 import { config } from "../config";
 import { demoApi } from "./demo";

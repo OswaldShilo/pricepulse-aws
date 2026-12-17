@@ -106,7 +106,7 @@ def to_json(v: Any) -> str:
     raise TypeError(f"cannot serialise {type(v).__name__}")
 
 
-_JS_WS = " \t\n\v\f\r                 　﻿"
+_JS_WS = " \t\n\v\f\r               　﻿"
 _DEC = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
 _RADIX = re.compile(r"0([xXoObB])([0-9a-fA-F]+)")
 

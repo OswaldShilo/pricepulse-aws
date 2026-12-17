@@ -4,7 +4,8 @@
     python -m pipeline.gold.run --table fact_sales [--table dim_stores] [--env local|glue] [--lake-root s3://bucket]
 
 Reads Silver, writes gold/<table>/ (Parquet, overwrite, so reruns are safe), runs the checks and writes
-<lake_root>/_reports/gold_<timestamp>.json.
+<lake_root>/_reports/gold_<timestamp>.json. Then, if no HARD check failed, refreshes the catalog snapshot the
+transactions Lambda prices bills from: <lake_root>/serving/catalog/products.json (see catalog.py; --no-catalog skips).
 
 Exit codes: 0 = no HARD failures, 1 = at least one HARD check failed, 2 = setup problem (Java, missing Silver input).
 """
@@ -29,6 +30,7 @@ from ..common.spark import ENVS, SparkSetupError, get_spark
 from ..silver.config import load_config
 from ..silver.transform import write_parquet
 from .aggregates import AGGREGATES
+from .catalog import export_catalog
 from .checks import run_checks
 from .dims import DIMENSIONS, GoldContext
 from .facts import FACTS
@@ -61,6 +63,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--env", choices=ENVS, default=os.environ.get("PIPELINE_ENV", "local"))
     p.add_argument("--lake-root", "--lake_root", dest="lake_root", default=None, help="overrides LAKE_ROOT")
     p.add_argument("--run-id", default=None)
+    p.add_argument("--no-catalog", action="store_true", help="don't refresh serving/catalog/products.json")
     return p.parse_args(argv)
 
 
@@ -86,6 +89,7 @@ def run(
     root: str | None = None,
     run_id: str | None = None,
     spark=None,
+    catalog: bool = True,
 ) -> dict[str, Any]:
     """Build the given Gold tables (None = all), run their checks, write the report. Returns the report dict."""
     selected = [t for t in TABLES if tables is None or t in tables]
@@ -120,10 +124,17 @@ def run(
     silver = {t: df for t in silver_cfgs if (df := read_silver(t)) is not None}
     print("  running checks...", flush=True)
     results = run_checks(selected, gold, silver, stats)
+
+    report = build_report("gold", run_id, started, env, root, list(stats.values()), results)
+    if catalog and not report["totals"]["hard_failures"] and "dim_products" in gold:
+        path, n = export_catalog(gold.get, root)
+        report["catalog"] = {"path": path, "products": n}
+        print(f"  catalog: {n:,} products -> {path}", flush=True)
+    elif catalog:
+        print("  catalog: not refreshed (HARD failures, or no gold/dim_products)", flush=True)
     for df in gold.values():
         df.unpersist()
 
-    report = build_report("gold", run_id, started, env, root, list(stats.values()), results)
     report["report_path"] = write_report(report, root)
     print_summary(report)
     print(f"report: {report['report_path']}")
@@ -134,7 +145,8 @@ def main(argv: list[str] | None = None) -> int:
     load_env()
     try:
         args = parse_args(argv)
-        report = run(None if args.all else args.table, args.env, args.lake_root, args.run_id)
+        tables = None if args.all else args.table
+        report = run(tables, args.env, args.lake_root, args.run_id, catalog=not args.no_catalog)
     except (SparkSetupError, MissingInputError) as e:
         print(f"setup error: {e}", file=sys.stderr)
         return 2

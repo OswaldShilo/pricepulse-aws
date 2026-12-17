@@ -27,7 +27,7 @@ inlined at build time, so rebuild after changing them, and never put secrets in 
 
 | Variable | Meaning |
 | --- | --- |
-| `NEXT_PUBLIC_DATA_MODE` | `demo` (local seed files) or `live` (the API) |
+| `NEXT_PUBLIC_USE_MOCKS` | `true` = local seed files (offline); unset/`false` = the live API (default). `NEXT_PUBLIC_DATA_MODE=demo` still works as an alias |
 | `NEXT_PUBLIC_API_BASE_URL` | API Gateway stage URL. Required for `live` |
 | `NEXT_PUBLIC_DEFAULT_STORE_ID` | Store selected on first visit (default `ST0007`) |
 | `NEXT_PUBLIC_CURRENCY` | ISO currency for formatting (`INR` adds lakh/crore) |
@@ -65,18 +65,37 @@ with `npm run seed`, or from the repo root with `python scripts/build_seed.py`. 
 
 The live adapter calls these endpoints. Each response body must match the type in `src/lib/api/types.ts`.
 
-| Method & path | Returns |
-| --- | --- |
-| `GET /stores` | `Store[]` (active stores, from `gold_dim_stores`) |
-| `GET /stores/{id}/overview` | `Overview` |
-| `GET /stores/{id}/inventory` | `InventoryReport` |
-| `GET /stores/{id}/sales?period=week\|month\|quarter\|year` | `SalesReport` |
-| `POST /stores/{id}/bills` body `BillRequest` | `Receipt` (the server recomputes totals and checks stock) |
-| `POST /stores/{id}/assistant` body `{ question }` | `AssistantReply` (Bedrock with Gold-table context) |
+| Method & path | Returns | Served by |
+| --- | --- | --- |
+| `GET /stores` | `Store[]` (active stores, from `dim_stores`) | analytics Lambda |
+| `GET /stores/{id}/overview` | `Overview` | analytics Lambda |
+| `GET /stores/{id}/inventory` | `InventoryReport` | analytics Lambda |
+| `GET /stores/{id}/sales?period=week\|month\|quarter\|year` | `SalesReport` | analytics Lambda |
+| `POST /stores/{id}/bills` body `BillRequest` | `Receipt` (the server recomputes totals and checks stock) | not built yet |
+| `POST /stores/{id}/assistant` body `{ question }` | `AssistantReply` (Bedrock with Gold-table context) | not built yet |
 
-Errors should return a non-2xx status with `{ "message": "..." }`. The UI shows that message. Bill maths lives in
-`src/lib/billing.ts` (discount spread across lines, then GST per product slab, then rounding to the rupee); the Lambda
-should use the same rules so the till and the receipt agree.
+The analytics Lambda (`../backend/analytics`, see the root README "Analytics API") is read-only: its CORS preflight
+allows only GET, and a POST that gets through is answered with 405. So in live mode billing and "Ask PricePulse"
+fail with an error until those Lambdas exist.
+
+Errors come back as a non-2xx status with `{ "error": "...", "detail": "..." }`. The adapter shows `message` if
+present, else `error`. Bill maths lives in `src/lib/billing.ts` (discount spread across lines, then GST per product
+slab, then rounding to the rupee); the billing Lambda should use the same rules so the till and the receipt agree.
+
+### Switching from demo to live
+
+1. Deploy the analytics Lambda behind an API Gateway HTTP API (root README, "Analytics API"). Add the console's
+   origin (e.g. `http://localhost:3000`, and the production URL) to the Lambda's `ALLOWED_ORIGINS`.
+2. Route `OPTIONS /{proxy+}` to the Lambda as well (or turn on CORS in API Gateway instead): the adapter sends
+   `Content-Type: application/json`, so the browser sends a preflight before each GET.
+3. Check the API from a terminal: `curl https://<api-id>.execute-api.ap-south-1.amazonaws.com/health` returns
+   `{"ok":true}`, and `/stores` returns the store list.
+4. In `.env.local` set `NEXT_PUBLIC_API_BASE_URL=<that URL, no trailing slash>`.
+5. Restart `npm run dev` (or rebuild): `NEXT_PUBLIC_*` values are inlined at build time. The **Demo data** pill
+   disappears and the sidebar shows "Live · API Gateway".
+
+To work offline, set `NEXT_PUBLIC_USE_MOCKS=true` and restart. In live mode "today" is the last full trading day in Gold
+(the same rule as the demo seed), or the real current IST day while it is still being loaded.
 
 ## Auth (Cognito, later)
 

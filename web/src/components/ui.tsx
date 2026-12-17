@@ -124,6 +124,23 @@ export function LoadError({ error, retry }: { error: unknown; retry?: () => void
   );
 }
 
+/**
+ * Wraps a page whose data is for a different store or period than the one selected (SWR keeps the
+ * previous response on screen while the new one loads; an uncached live request can take ~8 s).
+ */
+export function Stale({ on, children }: { on: boolean; children: ReactNode }) {
+  return (
+    <>
+      {on && (
+        <div role="status" className="fixed bottom-4 right-4 z-50 animate-pulse rounded-full border border-line bg-panel px-3 py-1.5 text-[13px] font-semibold shadow">
+          Loading…
+        </div>
+      )}
+      <div aria-busy={on} className={on ? "opacity-60 transition-opacity" : "transition-opacity"}>{children}</div>
+    </>
+  );
+}
+
 export function Skeleton({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-[14px] border border-line bg-panel/70 ${className}`} />;
 }

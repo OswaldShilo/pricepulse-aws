@@ -7,7 +7,7 @@ import { useSales } from "@/lib/hooks";
 import type { SalesPeriod } from "@/lib/api/types";
 import { RevenueBars } from "../charts";
 import { useConsole } from "../providers";
-import { BarRow, CardHead, Delta, Kpi, Kpis, LoadError, PageHead, Seg, Skeleton } from "../ui";
+import { BarRow, CardHead, Delta, Kpi, Kpis, LoadError, PageHead, Seg, Skeleton, Stale } from "../ui";
 
 const PERIODS: { value: SalesPeriod; label: string }[] = [
   { value: "week", label: "Week" },
@@ -37,7 +37,7 @@ export function SalesView() {
   const by = { day: "Daily", week: "Weekly", month: "Monthly" }[r.bucketUnit] ?? "";
 
   return (
-    <>
+    <Stale on={r.period !== period || r.storeId !== storeId}>
       <PageHead
         title={`${r.name}: ${moneyBig(c.revenue)}${ch == null ? "" : `, ${ch >= 0 ? "up" : "down"} ${Math.abs(ch).toFixed(1)}% on ${r.previousLabel}`}`}
         sub={`${store ? `${store.name}, ${store.city}` : storeId} · ${r.label}`}
@@ -98,6 +98,6 @@ export function SalesView() {
           </div>
         </div>
       </div>
-    </>
+    </Stale>
   );
 }

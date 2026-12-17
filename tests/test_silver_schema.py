@@ -39,6 +39,7 @@ def test_config_covers_the_eleven_bronze_tables():
     assert cfgs["suppliers"].column("is_active").source == "active"
 
 
+@pytest.mark.spark
 @pytest.mark.parametrize("table", TABLES)
 def test_silver_schema_matches_config(spark, built, table):
     root, _ = built
@@ -61,6 +62,7 @@ def test_event_tables_get_an_ist_date():
     assert cfgs["price_changes"].event_dates == {"effective_timestamp": "effective_date_ist"}
 
 
+@pytest.mark.spark
 def test_rejects_keep_raw_strings_and_a_reason(spark, built):
     root, _ = built
     df = spark.read.parquet(str(root / "silver" / "_rejects" / "orders"))
@@ -69,6 +71,7 @@ def test_rejects_keep_raw_strings_and_a_reason(spark, built):
     assert all(isinstance(f.dataType, StringType) for f in df.schema.fields[: len(cfg.columns)])
 
 
+@pytest.mark.spark
 def test_header_drift_fails_instead_of_misreading(spark, tmp_path):
     cfg = load_config()["stores"]
     bad = tmp_path / "stores"

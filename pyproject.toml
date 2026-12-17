@@ -3,8 +3,9 @@ name = "pricepulse-pipeline"
 version = "0.1.0"
 description = "PricePulse data lake: Bronze -> Silver -> Gold with PySpark (local and AWS Glue 5.0)"
 readme = "README.md"
-# Matches AWS Glue 5.0 (Spark 3.5, Python 3.11) so the same code runs locally and in Glue.
-requires-python = ">=3.11,<3.12"
+# Glue 5.0 runs Python 3.11 (Spark 3.5) and the Lambdas run 3.12; CI tests on 3.12. Keep the code 3.11-compatible:
+# ruff's target-version stays py311.
+requires-python = ">=3.11,<3.13"
 dependencies = [
   "pyspark==3.5.*",
   "pyyaml>=6",
@@ -13,7 +14,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+# ruff is pinned to a minor version so a new release can't change lint or format results under CI.
+dev = ["pytest>=8", "ruff==0.17.*"]
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -28,7 +30,10 @@ include = ["pipeline*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra"
+addopts = "-ra --strict-markers"
+markers = [
+  "spark: starts a local SparkSession (needs JDK 17; native Windows also needs HADOOP_HOME). Skip: -m \"not spark\"",
+]
 
 [tool.ruff]
 line-length = 120

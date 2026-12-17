@@ -1,0 +1,39 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunAthenaQueries",
+      "Effect": "Allow",
+      "Action": ["athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults", "athena:StopQueryExecution", "athena:GetWorkGroup"],
+      "Resource": "arn:aws:athena:ap-south-1:065948378116:workgroup/pricepulse"
+    },
+    {
+      "Sid": "ReadGoldCatalog",
+      "Effect": "Allow",
+      "Action": ["glue:GetDatabase", "glue:GetTable", "glue:GetTables", "glue:GetPartition", "glue:GetPartitions"],
+      "Resource": [
+        "arn:aws:glue:ap-south-1:065948378116:catalog",
+        "arn:aws:glue:ap-south-1:065948378116:database/pricepulse_gold",
+        "arn:aws:glue:ap-south-1:065948378116:table/pricepulse_gold/*"
+      ]
+    },
+    {
+      "Sid": "ListBucket",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": "arn:aws:s3:::pricepulse-065948378116-ap-south-1-an"
+    },
+    {
+      "Sid": "ReadGoldFiles",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::pricepulse-065948378116-ap-south-1-an/gold/*"
+    },
+    {
+      "Sid": "QueryResults",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Resource": "arn:aws:s3:::pricepulse-065948378116-ap-south-1-an/athena-results/*"
+    }
+  ]
+}

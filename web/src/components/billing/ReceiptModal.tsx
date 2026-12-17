@@ -58,6 +58,7 @@ export function ReceiptModal({ receipt, store, onNew, onClose }: { receipt: Rece
         <Row l="Paid by" r={receipt.payment} />
         <Hr />
         <div className="text-center">{receipt.items} items · Thank you for shopping</div>
+        {receipt.duplicate && <div className="text-center font-semibold">Already billed: reprint of the original receipt</div>}
         {isDemo && <div className="text-center text-[#777]">Demo receipt</div>}
         <div className="mt-4 flex gap-2 font-sans">
           <button type="button" className="btn flex-1 border-[#ddd] bg-white text-[#1b1b1b]" onClick={onClose}>Back to overview</button>

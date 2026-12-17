@@ -1,12 +1,12 @@
 # PricePulse data pipeline. Linux / macOS / WSL2. On native Windows use .\make.ps1 <target> (same targets).
-#   make setup | silver | silver-table T=orders | gold | gold-table T=fact_sales | test | lint | build-glue | clean-silver
+#   make setup | silver | silver-table T=orders | gold | gold-table T=fact_sales | test | lint | build-glue | build-lambda | clean-silver
 
 PY    ?= python3.11
 VENV  ?= .venv
 BIN   := $(VENV)/bin
 T     ?=
 
-.PHONY: help setup silver silver-table gold gold-table test lint build-glue clean-silver
+.PHONY: help setup silver silver-table gold gold-table test lint build-glue build-lambda clean-silver
 
 help:
 	@echo "make setup               create $(VENV) (Python 3.11) and install deps + dev tools"
@@ -17,6 +17,7 @@ help:
 	@echo "make test                pytest on tests/fixtures (no full data needed)"
 	@echo "make lint                ruff check"
 	@echo "make build-glue          dist/pipeline.zip + Glue job scripts, self-tested"
+	@echo "make build-lambda        dist/analytics_lambda.zip (analytics API), self-tested"
 	@echo "make clean-silver        empty datas/silver (keeps .gitkeep)"
 
 setup:
@@ -50,6 +51,9 @@ lint:
 
 build-glue:
 	$(BIN)/python scripts/build_glue_zip.py
+
+build-lambda:
+	$(BIN)/python scripts/build_lambda_zip.py
 
 clean-silver:
 	find datas/silver -mindepth 1 -maxdepth 1 ! -name .gitkeep -exec rm -rf {} +

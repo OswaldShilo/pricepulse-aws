@@ -34,6 +34,7 @@ export function BillingView() {
   const [flash, setFlash] = useState("");
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const pendingBill = useRef<{ key: string; eventId: string } | null>(null);
 
   const items = useMemo(() => (inv?.items ?? []).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), [inv]);
   const byId = useMemo(() => new Map(items.map((i) => [i.productId, i])), [items]);
@@ -66,8 +67,14 @@ export function BillingView() {
     if (!lines.length || busy) return;
     setBusy(true);
     setFlash("");
+    const req = { lines: lines.map((l) => ({ productId: l.productId, qty: l.qty })), discountPct, payment };
+    // One event id per bill, reused when the same bill is retried after an error, so the server records it once.
+    // A changed cart, discount, payment or store is a different bill and gets a new id.
+    const key = JSON.stringify([storeId, req]);
+    if (pendingBill.current?.key !== key) pendingBill.current = { key, eventId: crypto.randomUUID() };
     try {
-      const r = await api.createBill(storeId, { lines: lines.map((l) => ({ productId: l.productId, qty: l.qty })), discountPct, payment });
+      const r = await api.createBill(storeId, { ...req, eventId: pendingBill.current.eventId });
+      pendingBill.current = null;
       setReceipt(r);
       clearCart();
       refresh(storeId);

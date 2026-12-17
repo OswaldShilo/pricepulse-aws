@@ -79,7 +79,7 @@ export function TopBar() {
       <span className="font-bold text-mute">{pageName(pathname)}</span>
       <div className="ml-auto flex items-center gap-3 text-[13px] text-mute">
         {isDemo && (
-          <span className="hidden whitespace-nowrap rounded-full border border-line bg-panel px-2.5 py-[3px] sm:inline" title="NEXT_PUBLIC_DATA_MODE=demo: figures come from the local seed files">
+          <span className="hidden whitespace-nowrap rounded-full border border-line bg-panel px-2.5 py-[3px] sm:inline" title="NEXT_PUBLIC_USE_MOCKS=true: figures come from the local seed files">
             Demo data
           </span>
         )}

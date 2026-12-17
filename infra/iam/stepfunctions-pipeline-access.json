@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunGlueJobs",
+      "Effect": "Allow",
+      "Action": ["glue:StartJobRun", "glue:GetJobRun", "glue:GetJobRuns", "glue:BatchStopJobRun"],
+      "Resource": [
+        "arn:aws:glue:ap-south-1:065948378116:job/pricepulse-silver",
+        "arn:aws:glue:ap-south-1:065948378116:job/pricepulse-gold"
+      ]
+    },
+    {
+      "Sid": "RunCrawlers",
+      "Effect": "Allow",
+      "Action": ["glue:StartCrawler", "glue:GetCrawler"],
+      "Resource": [
+        "arn:aws:glue:ap-south-1:065948378116:crawler/pricepulse-silver",
+        "arn:aws:glue:ap-south-1:065948378116:crawler/pricepulse-gold-crawler"
+      ]
+    },
+    {
+      "Sid": "SendAlerts",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:ap-south-1:065948378116:pricepulse-alerts"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { useNow, useOverview } from "@/lib/hooks";
 import { CategoryDonut, DayLineChart } from "../charts";
 import { PlusIcon } from "../shell/icons";
 import { useConsole } from "../providers";
-import { BarRow, CardHead, Delta, Empty, Kpi, Kpis, LoadError, PageHead, Skeleton, StatusTag } from "../ui";
+import { BarRow, CardHead, Delta, Empty, Kpi, Kpis, LoadError, PageHead, Skeleton, Stale, StatusTag } from "../ui";
 import { AskPanel } from "./AskPanel";
 
 export function OverviewView() {
@@ -29,7 +29,7 @@ export function OverviewView() {
   const cartItems = cart.reduce((a, l) => a + l.qty, 0);
 
   return (
-    <>
+    <Stale on={o.storeId !== storeId}>
       <PageHead
         title={`${money(R)} in sales ${when}`}
         sub={
@@ -123,7 +123,7 @@ export function OverviewView() {
         Sales are item sales after line discounts, before GST, from completed orders.
         {isDemo && " Demo mode: chat replies are scripted from the seed data. In the build, questions go to Bedrock with context from the Gold tables."}
       </p>
-    </>
+    </Stale>
   );
 }
 
